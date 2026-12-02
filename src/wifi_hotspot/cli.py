@@ -70,7 +70,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--generate-password", action="store_true", help="Generar una contraseña segura"
     )
     config_parent.add_argument("--band", choices=["auto", "2.4", "5"], default=None)
-    config_parent.add_argument("--channel", type=int, default=None)
+    config_parent.add_argument(
+        "--channel", type=int, default=None, help="Canal Wi-Fi (0 = automático)"
+    )
     config_parent.add_argument(
         "--security", choices=["wpa2", "wpa3", "mixed", "open"], default=None
     )

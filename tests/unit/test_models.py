@@ -121,7 +121,7 @@ def test_invalid_band_is_rejected(band: str) -> None:
 
 @pytest.mark.parametrize(
     ("band", "channel"),
-    [("2.4", 36), ("5", 6), ("auto", 0), ("auto", 197)],
+    [("2.4", 36), ("5", 6), ("auto", -1), ("auto", 197)],
 )
 def test_invalid_channel_for_band_is_rejected(band: str, channel: int) -> None:
     with pytest.raises(ValidationError):
@@ -131,6 +131,22 @@ def test_invalid_channel_for_band_is_rejected(band: str, channel: int) -> None:
 @pytest.mark.parametrize(("band", "channel"), [("2.4", 1), ("5", 36), ("auto", 149)])
 def test_valid_channel_for_band_is_accepted(band: str, channel: int) -> None:
     make_config(band=band, channel=channel).validate()
+
+
+@pytest.mark.parametrize("band", ["auto", "2.4", "5"])
+def test_zero_channel_means_automatic(band: str) -> None:
+    config = make_config(band=band, channel=0)
+    assert config.channel is None
+    config.channel = 0
+    config.validate()
+    assert config.channel is None
+    assert HotspotConfig.from_dict({"band": band, "channel": 0}).channel is None
+
+
+@pytest.mark.parametrize("channel", [False, True, 0.0, "0"])
+def test_non_integer_channel_is_rejected(channel: object) -> None:
+    with pytest.raises(ValidationError, match="canal"):
+        make_config(channel=channel).validate()
 
 
 def test_country_code_is_normalized() -> None:

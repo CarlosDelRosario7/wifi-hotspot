@@ -125,9 +125,12 @@ responsive during polkit prompts or slow network operations.
 - **Ethernet plus Wi-Fi AP:** the most compatible setup. The AP uses a dedicated
   wireless interface and NATs to the Ethernet uplink.
 - **AP + STA on one radio:** the AP must use the same channel as the station
-  connection. The engine reads the current channel with `iw` and refuses to force
+connection. The engine reads the current channel with `iw` and refuses to force
   a different one.
 - **Two wireless cards:** the AP card can use an independent channel and band.
+
+Channel `0` explicitly selects automatic mode and clears any fixed channel in
+the profile; omitting the channel instead retains the profile's setting.
 
 ### NetworkManager
 

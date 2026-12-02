@@ -5,9 +5,10 @@ set -eu
 root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 version=$("$root/packaging/common/version.sh")
 
-build="$root/build/deb"
+build="${BUILD_ROOT:-$root/build}/deb"
 stage="$build/wifi-hotspot_${version}_all"
-output="$root/dist/wifi-hotspot_${version}_all.deb"
+dist="${DIST_DIR:-$root/dist}"
+output="$dist/wifi-hotspot_${version}_all.deb"
 
 rm -rf "$build"
 install -d "$stage/DEBIAN" \
@@ -55,7 +56,7 @@ install -m 0755 "$root/packaging/deb/postinst" "$stage/DEBIAN/postinst"
 install -m 0755 "$root/packaging/deb/prerm" "$stage/DEBIAN/prerm"
 install -m 0755 "$root/packaging/deb/postrm" "$stage/DEBIAN/postrm"
 
-mkdir -p "$root/dist"
+mkdir -p "$dist"
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$root" log -1 --format=%ct 2>/dev/null || date +%s)}"
 dpkg-deb --root-owner-group --build "$stage" "$output"
 printf '%s\n' "$output"

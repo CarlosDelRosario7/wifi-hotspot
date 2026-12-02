@@ -282,9 +282,7 @@ class HotspotWindow(Adw.ApplicationWindow):
         country = self.country_row.get_text().strip().upper()
         if country:
             overrides["country"] = country
-        channel = int(self.channel_row.get_value())
-        if channel > 0:
-            overrides["channel"] = channel
+        overrides["channel"] = int(self.channel_row.get_value())
         ap_interface = self.ap_row.get_text().strip()
         if ap_interface:
             overrides["ap_interface"] = ap_interface

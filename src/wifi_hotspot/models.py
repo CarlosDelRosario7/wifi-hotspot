@@ -47,6 +47,8 @@ class HotspotConfig:
     firewall_backend: str = "auto"
 
     def __post_init__(self) -> None:
+        if type(self.channel) is int and self.channel == 0:
+            self.channel = None
         if self.country:
             self.country = self.country.upper()
         if self.ap_interface:
@@ -207,11 +209,14 @@ class HotspotConfig:
         self.dns = cleaned_dns
 
     def _validate_misc(self) -> None:
+        # Overrides can be assigned after construction by the CLI or daemon.
+        if type(self.channel) is int and self.channel == 0:
+            self.channel = None
         if self.band not in BANDS:
             raise ValidationError(f"Banda inválida: {self.band!r}. Usa auto, 2.4 o 5.")
         if self.channel is not None:
-            if not isinstance(self.channel, int) or not 1 <= self.channel <= 196:
-                raise ValidationError("El canal debe ser un entero entre 1 y 196.")
+            if type(self.channel) is not int or not 1 <= self.channel <= 196:
+                raise ValidationError("El canal debe ser 0 (automático) o un entero entre 1 y 196.")
             if self.band == "2.4" and self.channel > 14:
                 raise ValidationError("El canal elegido no pertenece a 2.4 GHz.")
             if self.band == "5" and self.channel <= 14:

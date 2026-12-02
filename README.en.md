@@ -14,7 +14,7 @@ and a privileged daemon so the GUI never has to run as root.
 
 <img src="data/screenshots/wifi-hotspot.png" alt="WiFi Hotspot interface" width="600">
 
-> **Status: 0.1.0 (alpha).** The core, CLI, daemon, GUI, and packages are
+> **Status: 0.1.1 (alpha).** The core, CLI, daemon, GUI, and packages are
 > implemented and have been tested on Kali Rolling with real hardware in AP+STA
 > mode. The system tray, hotspot autostart, traffic graph, and GUI translation
 > are on the roadmap.
@@ -55,7 +55,7 @@ Download the `.deb` from [Releases](https://github.com/CarlosDelRosario7/wifi-ho
 and install it with `apt` so dependencies are resolved:
 
 ```bash
-sudo apt install ./wifi-hotspot_0.1.0_all.deb
+sudo apt install ./wifi-hotspot_0.1.1_all.deb
 sudo systemctl start wifi-hotspotd   # optional: the GUI can start it too
 wifi-hotspot-gui
 ```
@@ -68,10 +68,10 @@ unit. The service is enabled but not started automatically.
 
 ```bash
 # Fedora
-sudo dnf install ./wifi-hotspot-0.1.0-1.noarch.rpm
+sudo dnf install ./wifi-hotspot-0.1.1-1.noarch.rpm
 
 # openSUSE Tumbleweed
-sudo zypper install ./wifi-hotspot-0.1.0-1.noarch.rpm
+sudo zypper install ./wifi-hotspot-0.1.1-1.noarch.rpm
 
 sudo systemctl start wifi-hotspotd
 wifi-hotspot-gui
@@ -79,11 +79,11 @@ wifi-hotspot-gui
 
 ### Arch Linux
 
-The `PKGBUILD` lives in `packaging/arch` and uses the `v0.1.0` tag as its
+The `PKGBUILD` lives in `packaging/arch` and uses the `v0.1.1` tag as its
 source:
 
 ```bash
-git clone --branch v0.1.0 https://github.com/CarlosDelRosario7/wifi-hotspot.git
+git clone --branch v0.1.1 https://github.com/CarlosDelRosario7/wifi-hotspot.git
 cd wifi-hotspot/packaging/arch
 makepkg -si
 sudo systemctl start wifi-hotspotd
@@ -96,10 +96,10 @@ the privileged daemon: it uses the system libraries. The GUI needs the daemon
 and polkit policy from your distribution package to start the hotspot.
 
 ```bash
-chmod +x WiFi_Hotspot-0.1.0-x86_64.AppImage
-./WiFi_Hotspot-0.1.0-x86_64.AppImage            # GUI
-./WiFi_Hotspot-0.1.0-x86_64.AppImage doctor     # CLI
-./WiFi_Hotspot-0.1.0-x86_64.AppImage --version
+chmod +x WiFi_Hotspot-0.1.1-x86_64.AppImage
+./WiFi_Hotspot-0.1.1-x86_64.AppImage            # GUI
+./WiFi_Hotspot-0.1.1-x86_64.AppImage doctor     # CLI
+./WiFi_Hotspot-0.1.1-x86_64.AppImage --version
 ```
 
 ### From source
@@ -154,6 +154,9 @@ sudo wifi-hotspot start \
 When the AP shares a radio with the STA connection, the AP channel must match
 the station channel; the engine detects this and rejects an incompatible
 channel.
+Use `--channel 0` (or channel 0 in the GUI) for automatic selection and to
+clear a saved fixed channel. Omitting the option retains the profile's channel.
+The band must also match; use `--band auto` to detect it.
 
 Available commands:
 
@@ -258,10 +261,11 @@ sudo ln -s "$PWD/wifi.sh" /usr/local/bin/wifi.sh
 make check-version   # verify that every version agrees
 make test
 make lint
-make deb             # dist/wifi-hotspot_0.1.0_all.deb
-make rpm             # dist/wifi-hotspot-0.1.0-1.noarch.rpm
-make appimage        # dist/WiFi_Hotspot-0.1.0-x86_64.AppImage
+make deb             # dist/wifi-hotspot_0.1.1_all.deb
+make rpm             # dist/wifi-hotspot-0.1.1-1.noarch.rpm
+make appimage        # dist/WiFi_Hotspot-0.1.1-x86_64.AppImage
 make packages        # deb + rpm + appimage
+make release         # validate and prepare dist/release-0.1.1 (clean tree)
 ```
 
 For Arch:

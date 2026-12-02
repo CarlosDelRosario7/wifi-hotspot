@@ -162,6 +162,17 @@ def test_resolve_config_generates_password(paths: Paths) -> None:
     assert len(config.password) >= 16
 
 
+def test_zero_channel_clears_stored_channel_and_saves_auto(paths: Paths) -> None:
+    save_profile(paths, HotspotConfig(channel=9, band="2.4"))
+    assert resolve_config(paths, "default", {}).channel == 9
+    config = resolve_config(paths, "default", {"channel": 0})
+    assert config.channel is None
+    save_profile(paths, config)
+    data = json.loads((paths.profiles_dir / "default.json").read_text(encoding="utf-8"))
+    assert data["channel"] is None
+    assert load_profile(paths, "default").channel is None
+
+
 def test_resolve_config_open_network_clears_password(paths: Paths) -> None:
     config = resolve_config(
         paths,

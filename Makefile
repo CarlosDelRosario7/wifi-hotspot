@@ -1,7 +1,10 @@
 PYTHON ?= python3
 PYTHONPATH ?= src
+VERSION := $(shell ./packaging/common/version.sh)
+RELEASE_DIR := dist/release-$(VERSION)
+RELEASE_BUILD := build/release-$(VERSION)
 
-.PHONY: help test lint format run gui doctor build clean check-version deb rpm arch appimage packages install
+.PHONY: help test lint format run gui doctor build clean check-version deb rpm arch appimage packages release install
 
 help:
 	@echo "Targets:"
@@ -18,6 +21,7 @@ help:
 	@echo "  make arch          Show how to build the Arch package"
 	@echo "  make appimage      Build the AppImage"
 	@echo "  make packages      Build deb, rpm, and AppImage"
+	@echo "  make release       Validate and build local release artifacts"
 	@echo "  make clean         Remove caches and build artifacts"
 
 test:
@@ -65,6 +69,23 @@ appimage:
 	./packaging/appimage/build.sh
 
 packages: deb rpm appimage
+
+release:
+	@test -z "$$(git status --porcelain)" || { echo "Commit changes before release."; exit 1; }
+	@for dir in "$(RELEASE_DIR)" "$(RELEASE_BUILD)"; do \
+		test ! -e "$$dir" || { echo "$$dir already exists; refusing to overwrite."; exit 1; }; \
+	done
+	@$(MAKE) check-version test lint
+	mkdir -p "$(RELEASE_DIR)" "$(RELEASE_BUILD)/src"
+	git archive HEAD | tar -x -C "$(RELEASE_BUILD)/src"
+	$(PYTHON) -m pip wheel --no-deps --no-build-isolation --wheel-dir "$(RELEASE_DIR)" "$(RELEASE_BUILD)/src"
+	BUILD_ROOT="$(CURDIR)/$(RELEASE_BUILD)" DIST_DIR="$(CURDIR)/$(RELEASE_DIR)" $(MAKE) packages
+	cp packaging/arch/PKGBUILD "$(RELEASE_DIR)/"
+	cd "$(RELEASE_DIR)" && sha256sum PKGBUILD *.deb *.rpm *.AppImage *.whl > SHA256SUMS
+	@printf '\nRelease artifacts: %s\n' "$(RELEASE_DIR)"
+	@printf 'Create and publish the tag after validation: git tag -a v%s -m "WiFi Hotspot %s"\n' "$(VERSION)" "$(VERSION)"
+	@printf '  git push origin main v%s\n' "$(VERSION)"
+	@printf '  gh release create v%s %s/* --title "WiFi Hotspot %s" --notes-file <release-notes>\n' "$(VERSION)" "$(RELEASE_DIR)" "$(VERSION)"
 
 install:
 	$(PYTHON) -m pip install --break-system-packages .

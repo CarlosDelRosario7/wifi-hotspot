@@ -8,8 +8,9 @@ set -eu
 
 root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 version=$("$root/packaging/common/version.sh")
-appdir="$root/build/appimage/AppDir"
-output="$root/dist/WiFi_Hotspot-${version}-x86_64.AppImage"
+appdir="${BUILD_ROOT:-$root/build}/appimage/AppDir"
+dist="${DIST_DIR:-$root/dist}"
+output="$dist/WiFi_Hotspot-${version}-x86_64.AppImage"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/wifi-hotspot"
 tool="$cache/appimagetool-x86_64.AppImage"
 url="${APPIMAGETOOL_URL:-https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage}"
@@ -57,7 +58,7 @@ if [ ! -x "$tool" ]; then
     mv "$tool.part" "$tool"
 fi
 
-mkdir -p "$root/dist"
+mkdir -p "$dist"
 export ARCH=x86_64
 APPIMAGE_EXTRACT_AND_RUN=1 "$tool" --no-appstream "$appdir" "$output"
 printf '%s\n' "$output"

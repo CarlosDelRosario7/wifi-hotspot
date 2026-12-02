@@ -381,6 +381,17 @@ def test_select_channel_same_phy_uses_station_channel(
     assert result == (6, "2.4")
 
 
+def test_zero_channel_uses_current_station_channel(
+    monkeypatch: pytest.MonkeyPatch, paths: Paths
+) -> None:
+    engine = make_engine(paths, channel=0, band="2.4")
+    monkeypatch.setattr(wifi, "get_station_channel", lambda _name: (9, 2452))
+    monkeypatch.setattr(wifi, "channel_allowed", lambda _phy, _channel: (True, "permitido"))
+    assert engine._select_channel(
+        uplink="wlan0", ap_phy="phy0", capabilities=caps(), same_phy=True, country="ES"
+    ) == (9, "2.4")
+
+
 def test_select_channel_same_phy_rejects_forced_channel(
     monkeypatch: pytest.MonkeyPatch, paths: Paths
 ) -> None:

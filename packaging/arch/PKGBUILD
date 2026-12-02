@@ -1,7 +1,7 @@
 # Maintainer: Carlos Del Rosario <65183782+CarlosDelRosario7@users.noreply.github.com>
 # shellcheck disable=SC2034,SC2154,SC2164
 pkgname=wifi-hotspot
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Modern Linux Wi-Fi hotspot manager with a GTK4 interface and root daemon"
 arch=('any')

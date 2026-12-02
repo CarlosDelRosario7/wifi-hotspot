@@ -4,7 +4,8 @@ set -eu
 
 root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 version=$("$root/packaging/common/version.sh")
-top="$root/build/rpm"
+top="${BUILD_ROOT:-$root/build}/rpm"
+dist="${DIST_DIR:-$root/dist}"
 
 rm -rf "$top"
 install -d "$top/BUILD" "$top/BUILDROOT" "$top/RPMS" "$top/SOURCES" "$top/SPECS" "$top/SRPMS"
@@ -30,6 +31,6 @@ rpmbuild -bb "$root/packaging/rpm/wifi-hotspot.spec" \
     --define "_specdir $top/SPECS" \
     --define "_srcrpmdir $top/SRPMS"
 
-mkdir -p "$root/dist"
-cp "$top"/RPMS/noarch/wifi-hotspot-"$version"-*.rpm "$root/dist/"
-printf '%s\n' "$root/dist/wifi-hotspot-${version}-1.noarch.rpm"
+mkdir -p "$dist"
+cp "$top"/RPMS/noarch/wifi-hotspot-"$version"-*.rpm "$dist/"
+printf '%s\n' "$dist/wifi-hotspot-${version}-1.noarch.rpm"

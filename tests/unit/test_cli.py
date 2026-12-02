@@ -79,6 +79,15 @@ def test_resolve_config_generates_password(paths: Paths) -> None:
     assert config.password != "12345678"
 
 
+@pytest.mark.parametrize("command", ["start", "restart"])
+def test_zero_channel_overrides_stored_channel(paths: Paths, command: str) -> None:
+    save_profile(paths, HotspotConfig(channel=9, band="2.4"))
+    args = parse([command, "--channel", "0"])
+    assert cli._overrides_from_args(args)["channel"] == 0
+    assert cli._resolve_config(args, paths).channel is None
+    assert cli._resolve_config(parse([command]), paths).channel == 9
+
+
 def test_resolve_config_open_network_clears_password(paths: Paths) -> None:
     args = parse(["start", "CafeNet", "--security", "open"])
     config = cli._resolve_config(args, paths)

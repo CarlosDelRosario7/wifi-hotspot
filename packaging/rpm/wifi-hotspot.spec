@@ -1,4 +1,4 @@
-%global pkgversion 0.1.0
+%global pkgversion 0.1.1
 %global appdir /usr/lib/wifi-hotspot
 %{!?_unitdir:%global _unitdir /usr/lib/systemd/system}
 
@@ -109,5 +109,8 @@ if [ -d /run/systemd/system ]; then
 fi
 
 %changelog
+* Wed Dec 02 2026 Carlos Del Rosario <65183782+CarlosDelRosario7@users.noreply.github.com> - 0.1.1-1
+- Fix automatic channel selection in the CLI and GUI.
+
 * Mon Oct 26 2026 Carlos Del Rosario <65183782+CarlosDelRosario7@users.noreply.github.com> - 0.1.0-1
 - Initial release with CLI, root daemon, GTK4 interface, and system integration.

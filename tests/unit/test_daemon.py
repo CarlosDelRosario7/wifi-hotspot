@@ -210,6 +210,28 @@ def test_profiles_summary_does_not_expose_password(paths: Paths) -> None:
     assert missing["stored"] is False
 
 
+def test_daemon_zero_channel_clears_saved_channel(
+    paths: Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    save_profile(paths, HotspotConfig(channel=9, band="2.4"))
+    service = make_service(paths)
+    service.dispatch(
+        "profiles.save",
+        {"profile": "default", "overrides": {"channel": 0}},
+        pid=1,
+        uid=0,
+    )
+    assert load_profile(paths, "default").channel is None
+    save_profile(paths, HotspotConfig(channel=9, band="2.4"))
+    monkeypatch.setattr(
+        engine_module.HotspotEngine,
+        "start",
+        lambda _self: RuntimeState(status="running", channel=9),
+    )
+    result = service.dispatch("start", {"overrides": {"channel": 0}}, pid=1, uid=0)
+    assert result["config"]["channel"] is None
+
+
 def test_profiles_save_rejects_invalid_overrides(paths: Paths) -> None:
     with pytest.raises(daemon.RpcError, match="objeto"):
         make_service(paths).dispatch(
